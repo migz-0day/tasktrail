@@ -1,1 +1,1 @@
-![tasktrail](./public/assets/tasktrail.svg)
+![tasktrail](./frontend/public/assets/tasktrail.svg)
