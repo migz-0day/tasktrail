@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 function Login(){
@@ -7,7 +7,7 @@ function Login(){
     const [showPass,setShowPass] = useState(false);
     const [msg,setMsg] = useState("");
 
-    function handleSubmit(e:React.FormEvent<HTMLFormElement>){
+    function handleSubmit(e:FormEvent<HTMLFormElement>){
         e.preventDefault();
         setMsg("login api missing")
     }
