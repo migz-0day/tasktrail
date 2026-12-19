@@ -5,34 +5,43 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/migz-0day/tasktrail/backend/internal/config"
+	"github.com/migz-0day/tasktrail/backend/internal/database"
 	//"golang.org/x/text/message"
 )
 
 func main(){
+	cfg,err := config.Load()
+	if err != nil{
+		log.Fatal("configuration error ",err)
+	}
+
+	db,err := database.Connect(cfg.DatabaseURL)
+	if err != nil{
+		log.Fatal("database error ",err)
+	}
+	defer db.Close()
+
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /api/health",healthHandler)
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter,r *http.Request){
+		w.Header().Set("Content-Type","application/json")
+
+		json.NewEncoder(w).Encode(map[string]string{
+			"status":"ok",
+			"database":"connected",
+		})
+	})
 
 	server := &http.Server{
-		Addr: ":8081",
+		Addr: ":"+cfg.ServerPort,
 		Handler: mux,
 	}
-	log.Println("Tasktrail server running on http://localhost:8081")
+	
+	log.Println("Tasktrail server running on port", cfg.ServerPort)
+	log.Fatal(server.ListenAndServe())
 
-	err := server.ListenAndServe()
-	if err != nil{
-		log.Fatal("server failed",err)
-	}
 }
 
-func healthHandler(w http.ResponseWriter,r *http.Request){
-	w.Header().Set("Content-Type","application/json")
 
-	response := map[string]string{
-		"status":"ok",
-		"message":"tasktail api is running",
-	}
-
-	json.NewEncoder(w).Encode(response)
-}
 
