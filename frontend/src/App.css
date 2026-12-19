@@ -606,3 +606,62 @@
   }
 }
 
+/*   registraion page   */
+
+.register-page{
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  background: var(--back-lt);
+  color: var(--card-dk);
+}
+.register-card{
+  width: 100%;
+  max-width: 450px;
+  padding: 38px;
+  background: var(--card--lt);
+  border: 1px solid var(--border-l);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(48,42,39,0.06);
+}
+.reg-heading{
+  margin-bottom:27px ;
+  text-align: center;
+}
+.reg-heading h1{
+  margin: 0 0 9px;
+  font-size: 27px;
+  letter-spacing: -1px;
+}
+.reg-heading p{
+  margin: 0;
+  color: var(--sec-txt);
+  font-size: 13px;
+}
+.reg-form{
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.reg-error{
+  margin: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+.register-msg{
+  margin: 0;
+  color: #547B5C;
+  font-size: 13px;
+}
+.reg-form .login-btn{
+  margin-top: 5px;
+}
+@media (max-width:480px) {
+  .register-card{
+    padding: 30px 22px;
+  }
+  
+}
+
