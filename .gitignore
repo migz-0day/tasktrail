@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+
+me.md
+scripts.py
+scripts.sh
