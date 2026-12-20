@@ -73,3 +73,31 @@ func CreateUser(ctx context.Context,pool *pgxpool.Pool,input CreateUserInput)(mo
 
 	return user,nil
 }
+
+type userCred struct{
+	User		 models.User
+	PasswordHash string
+}
+
+func GetUserByemail(ctx context.Context,pool *pgxpool.Pool,email string,)(userCred,error){
+	var credentials userCred
+
+	err := pool.QueryRow(ctx,`
+	 SELECT id,full_name,email,role,status,created_at,password_hash
+	 FROM users
+	 WHERE LOWER(email) = LOWER($1)
+	`,email).Scan(
+		&credentials.User.ID,
+		&credentials.User.FullName,
+		&credentials.User.Email,
+		&credentials.User.Role,
+		&credentials.User.Status,
+		&credentials.User.CreatedAt,
+		&credentials.PasswordHash,
+	)
+	if err != nil{
+		return userCred{},fmt.Errorf("get user by email %w",err)
+	}
+	return credentials,nil
+}
+

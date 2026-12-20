@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	//"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/migz-0day/tasktrail/backend/internal/database"
@@ -94,6 +95,54 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter,r *http.Request){
 
 	if err := json.NewEncoder(w).Encode(user);err != nil{
 		log.Printf("user response encoding error %v",err)
+	}
+}
+
+type LoginReq struct{
+	Email	string `json:"email"`
+	Password string `json:"password"`
+}
+
+func (h *UserHandler) Login(w http.ResponseWriter,r *http.Request){
+	var input LoginReq
+	if err := json.NewDecoder(r.Body).Decode(&input);
+	err != nil{
+		http.Error(w,"invalid request body",http.StatusBadRequest)
+		return
+	}
+
+	input.Email =strings.ToLower(strings.TrimSpace(input.Email))
+	if input.Email == "" || input.Password == ""{
+		http.Error(w,"email and password are required",http.StatusBadRequest)
+		return
+	}
+
+	credentials,err := database.GetUserByemail(
+		r.Context(),
+		h.DB,
+		input.Email,
+	)
+	if err != nil{
+		if errors.Is(err,pgx.ErrNoRows){
+			http.Error(w,"invalid email or password",http.StatusInternalServerError)
+			return
+		}
+	}
+
+	if credentials.User.Status != "active"{
+		http.Error(w,"this account is disabled",http.StatusForbidden)
+		return
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(credentials.PasswordHash),[]byte(input.Password),);
+	err != nil {
+		http.Error(w,"invalid email or password",http.StatusUnauthorized)
+		return
+	}
+	
+	w.Header().Set("Content-Type","application/json")
+	if err := json.NewEncoder(w).Encode(credentials.User);err != nil{
+		log.Printf("login response encoding error %v",err)
 	}
 }
 

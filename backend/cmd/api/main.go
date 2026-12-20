@@ -41,6 +41,8 @@ func main(){
 
 	mux.HandleFunc("POST /api/users",UserHandler.CreateUser)
 
+	mux.HandleFunc("POST /api/login",UserHandler.Login)
+
 	server := &http.Server{
 		Addr: ":"+cfg.ServerPort,
 		Handler: mux,
