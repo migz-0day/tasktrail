@@ -5,12 +5,12 @@ import(
 )
 
 type User struct{
-	ID		  string
-	FullName  string
-	Email	  string
-	Role	  string
-	Status	  string
-	CreatedAt time.Time
+	ID		  string	`json:"id"`
+	FullName  string	`json:"full_name"`
+	Email	  string	`json:"email"`
+	Role	  string	`json:"role"`
+	Status	  string	`json:"status"`
+	CreatedAt time.Time	`json:"ceated_at"`
 }
 
 

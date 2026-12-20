@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-
+	
 	"github.com/migz-0day/tasktrail/backend/internal/config"
 	"github.com/migz-0day/tasktrail/backend/internal/database"
 	"github.com/migz-0day/tasktrail/backend/internal/handlers"
@@ -39,13 +39,15 @@ func main(){
 	}
 	mux.HandleFunc("GET /api/users",UserHandler.GetUsers)
 
+	mux.HandleFunc("POST /api/users",UserHandler.CreateUser)
+
 	server := &http.Server{
 		Addr: ":"+cfg.ServerPort,
 		Handler: mux,
 	}
-	
+	//prt := server.Addr
+
 	log.Println("Tasktrail server running on port", cfg.ServerPort)
-	log.Println("http://localhost:8081")
 	log.Fatal(server.ListenAndServe())
 
 }
