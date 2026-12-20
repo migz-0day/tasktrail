@@ -7,6 +7,7 @@ import (
 
 	"github.com/migz-0day/tasktrail/backend/internal/config"
 	"github.com/migz-0day/tasktrail/backend/internal/database"
+	"github.com/migz-0day/tasktrail/backend/internal/handlers"
 	//"golang.org/x/text/message"
 )
 
@@ -33,12 +34,18 @@ func main(){
 		})
 	})
 
+	UserHandler := &handlers.UserHandler{
+		DB:db,
+	}
+	mux.HandleFunc("GET /api/users",UserHandler.GetUsers)
+
 	server := &http.Server{
 		Addr: ":"+cfg.ServerPort,
 		Handler: mux,
 	}
 	
 	log.Println("Tasktrail server running on port", cfg.ServerPort)
+	log.Println("http://localhost:8081")
 	log.Fatal(server.ListenAndServe())
 
 }
