@@ -3,6 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	//"go/token"
+	//"maps"
+
 	//"os/user"
 
 	//"go/token"
@@ -209,4 +212,35 @@ func (h *UserHandler) Me(w http.ResponseWriter,r *http.Request){
 
 	w.Header().Set("Content-Type","application/json")
 	json.NewEncoder(w).Encode(user)
+}
+
+func (h *UserHandler) Logout(w http.ResponseWriter,r *http.Request){
+	cookie,err := r.Cookie("tasktrail_sesh")
+	if err == nil{
+		tokenHash := auth.HashToken(cookie.Value)
+		err = database.RevokeSession(
+			r.Context(),
+			h.DB,
+			tokenHash,
+		)
+		if err != nil{
+			log.Printf("revoke session %v",err)
+			http.Error(w,"interanal server error",http.StatusInternalServerError)
+			return
+		}
+	}
+
+	http.SetCookie(w,&http.Cookie{
+	  Name: "tasktrail_sesh",
+	  Value: "",
+	  Path: "/",
+	  HttpOnly: true,
+	  Secure: false,
+	  SameSite: http.SameSiteLaxMode,
+	  MaxAge: -1,
+	})
+	
+	w.Header().Set("Content-Type","application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"message":"logged out successfully",})
 }

@@ -46,6 +46,8 @@ func main() {
 
 	mux.Handle("GET /api/me",middleware.RequireAuth(db)(http.HandlerFunc(UserHandler.Me),),)
 
+	mux.HandleFunc("POST /api/logout",UserHandler.Logout)
+
 	server := &http.Server{
 		Addr:    ":" + cfg.ServerPort,
 		Handler: mux,
