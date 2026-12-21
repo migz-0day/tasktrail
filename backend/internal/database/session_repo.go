@@ -43,16 +43,15 @@ func GetSessionUser(ctx context.Context, pool *pgxpool.Pool, tokenHash string) (
 	return userID, nil
 }
 
-func RevokeSession(ctx context.Context,pool *pgxpool.Pool,tokenHash string)error{
-	_,err := pool.Exec(ctx,`
+func RevokeSession(ctx context.Context, pool *pgxpool.Pool, tokenHash string) error {
+	_, err := pool.Exec(ctx, `
 	  UPDATE sessions
 	  SET revoked_at = NOW()
 	  WHERE token_hash = $1 AND revoked_at IS NULL  
-	`,tokenHash)
-	if err != nil{
-		return fmt.Errorf("revoked session %w",err)
+	`, tokenHash)
+	if err != nil {
+		return fmt.Errorf("revoked session %w", err)
 	}
 
 	return nil
 }
-

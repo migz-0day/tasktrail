@@ -100,25 +100,24 @@ func GetUserByemail(ctx context.Context, pool *pgxpool.Pool, email string) (user
 	return credentials, nil
 }
 
-func GetUserByID(ctx context.Context, pool *pgxpool.Pool,userID string)(models.User,error){
+func GetUserByID(ctx context.Context, pool *pgxpool.Pool, userID string) (models.User, error) {
 	var user models.User
 
-	err := pool.QueryRow(ctx,`
+	err := pool.QueryRow(ctx, `
 	 SELECT id,full_name,email,role,status,created_at
 	 FROM users
 	 WHERE id = $1
-	`,userID).Scan(
+	`, userID).Scan(
 		&user.ID,
 		&user.FullName,
 		&user.Email,
-		&user.Role, 
+		&user.Role,
 		&user.Status,
 		&user.CreatedAt,
 	)
-	if err != nil{
-		return models.User{},fmt.Errorf("get user by ID %w",err)
+	if err != nil {
+		return models.User{}, fmt.Errorf("get user by ID %w", err)
 	}
 
-	return user,nil
+	return user, nil
 }
-

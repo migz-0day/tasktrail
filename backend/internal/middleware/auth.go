@@ -14,7 +14,7 @@ import (
 
 type contextKey string
 
-const userIDKey contextKey = "userID"
+const userIDKey contextKey = "authenticatedUserID"
 
 func RequireAuth(pool *pgxpool.Pool) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {

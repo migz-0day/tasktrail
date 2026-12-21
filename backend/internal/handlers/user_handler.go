@@ -192,55 +192,55 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *UserHandler) Me(w http.ResponseWriter,r *http.Request){
-	userID,ok := middleware.UserIDFromContext(r.Context())
-	if !ok{
-		http.Error(w,"user ID not found",http.StatusUnauthorized)
+func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		http.Error(w, "user ID not found", http.StatusUnauthorized)
 		return
 	}
-	user,err := database.GetUserByID(r.Context(),h.DB, userID)
-	if errors.Is(err,pgx.ErrNoRows){
-		http.Error(w,"user not found",http.StatusUnauthorized)
-		return
-	}
-
-	if err != nil{
-		log.Printf("got current user %v",err)
-		http.Error(w,"internal server error",http.StatusInternalServerError)
+	user, err := database.GetUserByID(r.Context(), h.DB, userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		http.Error(w, "user not found", http.StatusUnauthorized)
 		return
 	}
 
-	w.Header().Set("Content-Type","application/json")
+	if err != nil {
+		log.Printf("got current user %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(user)
 }
 
-func (h *UserHandler) Logout(w http.ResponseWriter,r *http.Request){
-	cookie,err := r.Cookie("tasktrail_sesh")
-	if err == nil{
+func (h *UserHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("tasktrail_sesh")
+	if err == nil {
 		tokenHash := auth.HashToken(cookie.Value)
 		err = database.RevokeSession(
 			r.Context(),
 			h.DB,
 			tokenHash,
 		)
-		if err != nil{
-			log.Printf("revoke session %v",err)
-			http.Error(w,"interanal server error",http.StatusInternalServerError)
+		if err != nil {
+			log.Printf("revoke session %v", err)
+			http.Error(w, "interanal server error", http.StatusInternalServerError)
 			return
 		}
 	}
 
-	http.SetCookie(w,&http.Cookie{
-	  Name: "tasktrail_sesh",
-	  Value: "",
-	  Path: "/",
-	  HttpOnly: true,
-	  Secure: false,
-	  SameSite: http.SameSiteLaxMode,
-	  MaxAge: -1,
+	http.SetCookie(w, &http.Cookie{
+		Name:     "tasktrail_sesh",
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   -1,
 	})
-	
-	w.Header().Set("Content-Type","application/json")
+
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{"message":"logged out successfully",})
+	json.NewEncoder(w).Encode(map[string]string{"message": "logged out successfully"})
 }
