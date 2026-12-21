@@ -35,18 +35,21 @@ func main() {
 		})
 	})
 
-	UserHandler := &handlers.UserHandler{
-		DB: db,
-	}
+	UserHandler := &handlers.UserHandler{DB: db}
 	mux.HandleFunc("GET /api/users", UserHandler.GetUsers)
 
 	mux.HandleFunc("POST /api/users", UserHandler.CreateUser)
 
 	mux.HandleFunc("POST /api/login", UserHandler.Login)
 
-	mux.Handle("GET /api/me",middleware.RequireAuth(db)(http.HandlerFunc(UserHandler.Me),),)
+	mux.Handle("GET /api/me", middleware.RequireAuth(db)(http.HandlerFunc(UserHandler.Me)))
 
-	mux.HandleFunc("POST /api/logout",UserHandler.Logout)
+	mux.HandleFunc("POST /api/logout", UserHandler.Logout)
+
+	projectHandler := &handlers.ProjectHandler{DB: db}
+	mux.Handle("POST /api/projects", middleware.RequireAuth(db)(http.HandlerFunc(projectHandler.Create)))
+
+	mux.Handle("GET /api/projects", middleware.RequireAuth(db)(http.HandlerFunc(projectHandler.List)))
 
 	server := &http.Server{
 		Addr:    ":" + cfg.ServerPort,
